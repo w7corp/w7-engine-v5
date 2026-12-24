@@ -1,19 +1,12 @@
-const TOKEN_KEY = 'token';
+const TOKEN_KEY = 'proxv2.token';
 
-const isLogin = () => {
-  return !!localStorage.getItem(TOKEN_KEY);
-};
+// Discard credentials persisted by the old demo login.
+localStorage.removeItem('login-config');
+localStorage.removeItem('token');
 
-const getToken = () => {
-  return localStorage.getItem(TOKEN_KEY);
-};
-
-const setToken = (token: string) => {
-  localStorage.setItem(TOKEN_KEY, token);
-};
-
-const clearToken = () => {
-  localStorage.removeItem(TOKEN_KEY);
-};
+const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+const isLogin = () => !!getToken();
+const setToken = (token: string) => sessionStorage.setItem(TOKEN_KEY, token);
+const clearToken = () => sessionStorage.removeItem(TOKEN_KEY);
 
 export { isLogin, getToken, setToken, clearToken };

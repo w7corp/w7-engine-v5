@@ -1,7 +1,6 @@
 <template>
   <div class="login-form-wrapper">
     <div class="login-form-title">{{ $t('login.form.title') }}</div>
-    <div class="login-form-sub-title">{{ $t('login.form.title') }}</div>
     <div class="login-form-error-msg">{{ errorMessage }}</div>
     <a-form
       ref="loginForm"
@@ -18,6 +17,7 @@
       >
         <a-input
           v-model="userInfo.username"
+          autocomplete="username"
           :placeholder="$t('login.form.userName.placeholder')"
         >
           <template #prefix>
@@ -33,6 +33,7 @@
       >
         <a-input-password
           v-model="userInfo.password"
+          autocomplete="current-password"
           :placeholder="$t('login.form.password.placeholder')"
           allow-clear
         >
@@ -42,21 +43,8 @@
         </a-input-password>
       </a-form-item>
       <a-space :size="16" direction="vertical">
-        <div class="login-form-password-actions">
-          <a-checkbox
-            checked="rememberPassword"
-            :model-value="loginConfig.rememberPassword"
-            @change="setRememberPassword as any"
-          >
-            {{ $t('login.form.rememberPassword') }}
-          </a-checkbox>
-          <a-link>{{ $t('login.form.forgetPassword') }}</a-link>
-        </div>
         <a-button type="primary" html-type="submit" long :loading="loading">
           {{ $t('login.form.login') }}
-        </a-button>
-        <a-button type="text" long class="login-form-register-btn">
-          {{ $t('login.form.register') }}
         </a-button>
       </a-space>
     </a-form>
@@ -69,7 +57,6 @@
   import { Message } from '@arco-design/web-vue';
   import { ValidatedError } from '@arco-design/web-vue/es/form/interface';
   import { useI18n } from 'vue-i18n';
-  import { useStorage } from '@vueuse/core';
   import { useUserStore } from '@/store';
   import useLoading from '@/hooks/loading';
   import type { LoginData } from '@/api/user';
@@ -80,15 +67,7 @@
   const { loading, setLoading } = useLoading();
   const userStore = useUserStore();
 
-  const loginConfig = useStorage('login-config', {
-    rememberPassword: true,
-    username: 'admin', // 演示默认值
-    password: 'admin', // demo default value
-  });
-  const userInfo = reactive({
-    username: loginConfig.value.username,
-    password: loginConfig.value.password,
-  });
+  const userInfo = reactive<LoginData>({ username: '', password: '' });
 
   const handleSubmit = async ({
     errors,
@@ -99,32 +78,25 @@
   }) => {
     if (loading.value) return;
     if (!errors) {
+      errorMessage.value = '';
       setLoading(true);
       try {
         await userStore.login(values as LoginData);
-        const { redirect, ...othersQuery } = router.currentRoute.value.query;
-        router.push({
-          name: (redirect as string) || 'Workplace',
-          query: {
-            ...othersQuery,
-          },
-        });
-        Message.success(t('login.form.login.success'));
-        const { rememberPassword } = loginConfig.value;
-        const { username, password } = values;
-        // 实际生产环境需要进行加密存储。
-        // The actual production environment requires encrypted storage.
-        loginConfig.value.username = rememberPassword ? username : '';
-        loginConfig.value.password = rememberPassword ? password : '';
+        const { redirect, ...query } = router.currentRoute.value.query;
+        const name =
+          typeof redirect === 'string' && router.hasRoute(redirect)
+            ? redirect
+            : 'Workplace';
+        await router.replace({ name, query });
+        if (router.currentRoute.value.name !== 'login') {
+          Message.success(t('login.form.login.success'));
+        }
       } catch (err) {
         errorMessage.value = (err as Error).message;
       } finally {
         setLoading(false);
       }
     }
-  };
-  const setRememberPassword = (value: boolean) => {
-    loginConfig.value.rememberPassword = value;
   };
 </script>
 
@@ -141,25 +113,10 @@
       line-height: 32px;
     }
 
-    &-sub-title {
-      color: var(--color-text-3);
-      font-size: 16px;
-      line-height: 24px;
-    }
-
     &-error-msg {
       height: 32px;
       color: rgb(var(--red-6));
       line-height: 32px;
-    }
-
-    &-password-actions {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    &-register-btn {
-      color: var(--color-text-3) !important;
     }
   }
 </style>

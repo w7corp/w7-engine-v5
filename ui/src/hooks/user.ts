@@ -7,10 +7,15 @@ export default function useUser() {
   const router = useRouter();
   const userStore = useUserStore();
   const logout = async (logoutTo?: string) => {
-    await userStore.logout();
+    try {
+      await userStore.logout();
+    } catch {
+      // The response interceptor handles expired credentials and network errors.
+      return;
+    }
     const currentRoute = router.currentRoute.value;
     Message.success('登出成功');
-    router.push({
+    await router.replace({
       name: logoutTo && typeof logoutTo === 'string' ? logoutTo : 'login',
       query: {
         ...router.currentRoute.value.query,

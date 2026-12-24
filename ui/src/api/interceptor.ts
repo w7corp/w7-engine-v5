@@ -1,77 +1,58 @@
 import axios from 'axios';
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { Message, Modal } from '@arco-design/web-vue';
+import type { AxiosResponse } from 'axios';
+import { Message } from '@arco-design/web-vue';
 import { useUserStore } from '@/store';
+import router from '@/router';
 import { getToken } from '@/utils/auth';
 
 export interface HttpResponse<T = unknown> {
-  status: number;
-  msg: string;
+  message: string;
   code: number;
   data: T;
 }
 
-if (import.meta.env.VITE_API_BASE_URL) {
-  axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL;
-}
+axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || '';
+axios.defaults.headers.common.Accept = 'application/json';
 
-axios.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
-    // let each request carry token
-    // this example using the JWT token
-    // Authorization is a custom headers key
-    // please modify it according to the actual situation
-    const token = getToken();
-    if (token) {
-      if (!config.headers) {
-        config.headers = {};
-      }
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    // do something
-    return Promise.reject(error);
+axios.interceptors.request.use((config) => {
+  const token = getToken();
+  if (
+    token &&
+    config.url?.startsWith('/api/') &&
+    config.url !== '/api/user/login'
+  ) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
   }
-);
-// add response interceptors
+  return config;
+});
+
 axios.interceptors.response.use(
   (response: AxiosResponse<HttpResponse>) => {
     const res = response.data;
-    // if the custom code is not 20000, it is judged as an error.
-    if (res.code !== 20000) {
-      Message.error({
-        content: res.msg || 'Error',
-        duration: 5 * 1000,
-      });
-      // 50008: Illegal token; 50012: Other clients logged in; 50014: Token expired;
-      if (
-        [50008, 50012, 50014].includes(res.code) &&
-        response.config.url !== '/api/user/info'
-      ) {
-        Modal.error({
-          title: 'Confirm logout',
-          content:
-            'You have been logged out, you can cancel to stay on this page, or log in again',
-          okText: 'Re-Login',
-          async onOk() {
-            const userStore = useUserStore();
+    if (res.code === 0) return res;
 
-            await userStore.logout();
-            window.location.reload();
-          },
-        });
-      }
-      return Promise.reject(new Error(res.msg || 'Error'));
-    }
-    return res;
+    const message = res.message || '请求失败';
+    if (response.config.url !== '/api/user/login') Message.error(message);
+    return Promise.reject(Object.assign(new Error(message), { response }));
   },
   (error) => {
-    Message.error({
-      content: error.msg || 'Request Error',
-      duration: 5 * 1000,
-    });
-    return Promise.reject(error);
+    const { response, config } = error;
+    const message =
+      response?.data?.message ||
+      (response ? '请求失败' : '请求失败，请检查网络连接');
+    if (config?.url !== '/api/user/login') {
+      if (
+        response?.status === 401 &&
+        getToken() &&
+        config?.headers?.Authorization === `Bearer ${getToken()}`
+      ) {
+        useUserStore().logoutCallBack();
+        if (config.url !== '/api/user/info') router.replace({ name: 'login' });
+      }
+      Message.error(message);
+    }
+    // Keep the response available to forms, including data.errors on HTTP 422.
+    return Promise.reject(Object.assign(error, { message }));
   }
 );

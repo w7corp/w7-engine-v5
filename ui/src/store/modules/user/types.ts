@@ -1,5 +1,7 @@
 export type RoleType = '' | '*' | 'admin' | 'user';
 export interface UserState {
+  id?: number;
+  username?: string;
   name?: string;
   avatar?: string;
   job?: string;
