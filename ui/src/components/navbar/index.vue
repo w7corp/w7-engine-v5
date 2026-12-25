@@ -300,6 +300,31 @@
       margin-left: 14px;
     }
   }
+  @media (max-width: 640px) {
+    .left-side {
+      padding-left: 12px;
+
+      :deep(.arco-typography) {
+        display: none;
+      }
+    }
+
+    .right-side {
+      padding: 0;
+
+      li {
+        padding: 0 4px;
+      }
+      li:first-child {
+        display: none;
+      }
+    }
+  }
+  @media (max-width: 360px) {
+    .right-side li:nth-child(5) {
+      display: none;
+    }
+  }
 </style>
 
 <style lang="less">

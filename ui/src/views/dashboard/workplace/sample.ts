@@ -1,0 +1,85 @@
+import type { DashboardData } from '@/api/dashboard';
+
+const sampleDashboard: DashboardData = {
+  overview: {
+    platform_total: 24,
+    platform_enabled: 22,
+    plugin_total: 12,
+    plugin_running: 11,
+    user_total: 8,
+    user_enabled: 7,
+    platform_error: 1,
+    plugin_error: 1,
+  },
+  platform_distribution: [
+    { vendor: 'wechat', kind: 'official', count: 4 },
+    { vendor: 'wechat', kind: 'miniapp', count: 8 },
+    { vendor: 'douyin', kind: 'miniapp', count: 3 },
+    { vendor: 'douyin', kind: 'minigame', count: 2 },
+    { vendor: 'douyin', kind: 'livegame', count: 3 },
+    { vendor: 'kuaishou', kind: 'miniapp', count: 1 },
+    { vendor: 'kuaishou', kind: 'minigame', count: 1 },
+    { vendor: 'kuaishou', kind: 'livegame', count: 2 },
+  ],
+  recent_platforms: [
+    {
+      id: 5,
+      name: '优选商城',
+      vendor: 'wechat',
+      kind: 'miniapp',
+      status: 'normal',
+      created_at: '2026-12-24',
+    },
+    {
+      id: 4,
+      name: '欢乐直播',
+      vendor: 'douyin',
+      kind: 'livegame',
+      status: 'normal',
+      created_at: '2026-12-23',
+    },
+    {
+      id: 3,
+      name: '赛车游戏',
+      vendor: 'kuaishou',
+      kind: 'minigame',
+      status: 'error',
+      created_at: '2026-12-22',
+    },
+    {
+      id: 2,
+      name: '企业服务',
+      vendor: 'wechat',
+      kind: 'official',
+      status: 'normal',
+      created_at: '2026-12-21',
+    },
+    {
+      id: 1,
+      name: '幸运转盘',
+      vendor: 'douyin',
+      kind: 'minigame',
+      status: 'normal',
+      created_at: '2026-12-20',
+    },
+  ],
+  plugins: [
+    { id: 'mall', name: '商城插件', version: '1.2.0', status: 'running' },
+    { id: 'live', name: '直播互动', version: '1.0.3', status: 'running' },
+    { id: 'media', name: '素材管理', version: '1.1.0', status: 'running' },
+    { id: 'stats', name: '数据统计', version: '1.0.0', status: 'running' },
+    { id: 'demo', name: '示例插件', version: '1.0.3', status: 'error' },
+  ],
+  system_info: {
+    version: 'v1.0.0',
+    php: '8.4.29',
+    laravel: '13.49.0',
+    frankenphp: '1.14.2',
+    mysql: '8.0',
+    cache: 'File',
+    queue: 'Database',
+    docker: 'normal',
+  },
+};
+
+export default sampleDashboard;
