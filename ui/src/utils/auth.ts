@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'proxv2.token';
+const TOKEN_KEY = 'w7-engine-v5.token';
 
 // Discard credentials persisted by the old demo login.
 localStorage.removeItem('login-config');

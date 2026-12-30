@@ -1,5 +1,5 @@
 export default {
-  'login.form.title': 'Sign in to ProxV2',
+  'login.form.title': 'Sign in to w7-engine-v5',
   'login.form.userName.errMsg': 'Username cannot be empty',
   'login.form.password.errMsg': 'Password cannot be empty',
   'login.form.login.errMsg': 'Login error, refresh and try again',

@@ -25,7 +25,7 @@ class AuthController extends Controller
 
         /** @var User $user */
         $user = $guard->getLastAttempted();
-        $token = $user->createToken('proxv2-ui', ['*'], now()->addHours(12));
+        $token = $user->createToken('w7-engine-v5-ui', ['*'], now()->addHours(12));
 
         return $this->success(['token' => $token->plainTextToken]);
     }
