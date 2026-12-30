@@ -36,6 +36,7 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { useRouter } from 'vue-router';
   import { useI18n } from 'vue-i18n';
   import { Message } from '@arco-design/web-vue';
   import { queryDashboard, DashboardData } from '@/api/dashboard';
@@ -47,6 +48,7 @@
   import SystemInfo from './components/system-info.vue';
 
   const { t } = useI18n();
+  const router = useRouter();
   const data = ref<DashboardData>();
   const loading = ref(false);
   async function load(refresh: boolean) {
@@ -62,6 +64,13 @@
     }
   }
   function pending(key: string) {
+    if (key === 'add' || key === 'manage') {
+      router.push({
+        name: 'PlatformList',
+        state: { addPlatform: key === 'add' },
+      });
+      return;
+    }
     Message.info(t('dashboard.soon', { feature: t(`dashboard.${key}`) }));
   }
   load(false);
