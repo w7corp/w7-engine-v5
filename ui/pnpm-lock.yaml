@@ -11,6 +11,9 @@ importers:
       '@arco-design/web-vue':
         specifier: ^2.44.7
         version: 2.59.0(vue@3.5.48(typescript@4.9.5))
+      '@dpanel-dev/plugin-sdk':
+        specifier: 0.3.0
+        version: 0.3.0
       '@vueuse/core':
         specifier: ^9.3.0
         version: 9.13.0(vue@3.5.48(typescript@4.9.5))
@@ -53,6 +56,9 @@ importers:
       vue-router:
         specifier: ^4.0.14
         version: 4.6.5(vue@3.5.48(typescript@4.9.5))
+      wujie:
+        specifier: 2.1.1
+        version: 2.1.1
     devDependencies:
       '@arco-plugins/vite-vue':
         specifier: ^1.4.5
@@ -350,6 +356,10 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/template@7.29.17':
     resolution: {integrity: sha512-D4nOLKOzIBwn7/Z78h3UPEwzFObmPVTukBJ9+63BijgMVeLj6mQ77FJb6YCZ4QBo6VjAk/yj4QnpKusTcBy6vA==}
     engines: {node: '>=6.9.0'}
@@ -452,6 +462,9 @@ packages:
     engines: {node: ^14 || ^16 || >=18}
     peerDependencies:
       postcss-selector-parser: ^6.0.10
+
+  '@dpanel-dev/plugin-sdk@0.3.0':
+    resolution: {integrity: sha512-1wmUgdl/U0K80kQfTIgADxMB9pkBhetvgChBUWOzp2mnL6VaxrTfhTbC8vF0oZLitMesHKEX3zhHqb52BuF9YQ==}
 
   '@esbuild/android-arm@0.15.18':
     resolution: {integrity: sha512-5GT+kcs2WVGjVs7+boataCkO5Fg0y4kCjzkB5bAip7H4jfnOS3dA6KPiww9W1OEKTKeAcUVhdZGvgI65OXmUnw==}
@@ -5189,6 +5202,9 @@ packages:
     resolution: {integrity: sha512-/lg70HAjtkUgWPVZhZcm+T4hkL8Zbtp1nFNOn3lRrxnlv50SRBv7cR7RqR+GMsd3hUXy9hWBo4CHTbFTcOYwig==}
     engines: {node: '>=4'}
 
+  wujie@2.1.1:
+    resolution: {integrity: sha512-tMbO23ixlz4ROQUQ4uxKylQiHct855i6oQfq4LXgBZEJbVx8fgQrCR2Wyy71SghWWw1LsKc92gsrAU6y4GuJWQ==}
+
   x-is-string@0.1.0:
     resolution: {integrity: sha512-GojqklwG8gpzOVEVki5KudKNoq7MbbjYZCbyWzEz7tyPA7eleiE0+ePwOWQQRb5fm86rD3S8Tc0tSFf3AOv50w==}
 
@@ -5487,6 +5503,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/runtime@7.29.20': {}
+
   '@babel/template@7.29.17':
     dependencies:
       '@babel/code-frame': 7.29.20
@@ -5654,6 +5672,8 @@ snapshots:
   '@csstools/selector-specificity@2.2.0(postcss-selector-parser@6.1.6)':
     dependencies:
       postcss-selector-parser: 6.1.6
+
+  '@dpanel-dev/plugin-sdk@0.3.0': {}
 
   '@esbuild/android-arm@0.15.18':
     optional: true
@@ -10829,6 +10849,10 @@ snapshots:
   write@1.0.3:
     dependencies:
       mkdirp: 0.5.6
+
+  wujie@2.1.1:
+    dependencies:
+      '@babel/runtime': 7.29.20
 
   x-is-string@0.1.0: {}
 

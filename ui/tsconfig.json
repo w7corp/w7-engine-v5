@@ -11,6 +11,7 @@
     "esModuleInterop": true,
     "baseUrl": ".",
     "paths": {
+      "@dpanel-dev/plugin-sdk/bridge": ["./node_modules/@dpanel-dev/plugin-sdk/dist/bridge/index.d.ts"],
       "@/*": ["src/*"]
     },
     "lib": ["es2020", "dom"],
