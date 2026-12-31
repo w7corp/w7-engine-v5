@@ -2,6 +2,7 @@
 
 use App\Models\Platform;
 use App\Models\User;
+use Sqids\Sqids;
 
 test('douyin defaults require login and use the current API host', function () {
     $url = 'https://api.example.org:8443/api/platforms/douyin/miniapp/defaults';
@@ -13,12 +14,13 @@ test('douyin webhook credentials are encrypted and edited separately from the ap
     $this->actingAs(User::factory()->create());
     $url = 'https://api.example.org:8443/api/platforms';
     $id = $this->postJson($url, ['vendor' => 'douyin', 'type' => 'miniapp', 'name' => '示例', 'app_id' => 'tt_example', 'config' => ['app_secret' => 'application', 'webhook_app_secret' => 'webhook']])->assertCreated()->assertJsonMissingPath('data.config')->json('data.id');
+    $callbackKey = (new Sqids(minLength: 10))->encode([$id]);
     $detail = "$url/$id";
     $model = Platform::findOrFail($id)->loadConfiguration();
     $this->assertNotSame('webhook', $model->getRawOriginal('webhook_app_secret'));
     $this->assertArrayNotHasKey('webhook_app_secret', $model->toArray());
     $this->getJson($detail)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('data.config', [
-        'app_secret' => 'application', 'host' => 'api.example.org', 'server_url' => "https://api.example.org:8443/callback/message/$id", 'webhook_app_secret' => 'webhook',
+        'app_secret' => 'application', 'host' => 'api.example.org', 'server_url' => "https://api.example.org:8443/callback/message/$callbackKey", 'webhook_app_secret' => 'webhook',
     ]);
     $this->getJson($url)->assertJsonMissingPath('data.list.0.config');
     $this->patchJson($detail, ['config' => ['webhook_app_secret' => 'replacement']])->assertOk();

@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-export interface PluginPage {
+export interface ModulePage {
   name: string;
   title: string;
   type: 'iframe' | 'wujie';
 }
-export interface Plugin {
-  views: PluginPage[];
+export interface Module {
+  views: ModulePage[];
   view_ready: boolean;
   id: number;
   name: string;
@@ -20,7 +20,7 @@ export interface Plugin {
   active_task_id: number | null;
   last_task_id: number | null;
 }
-export interface PluginDetail extends Plugin {
+export interface ModuleDetail extends Module {
   readme: string;
   form: {
     name: string;
@@ -38,21 +38,21 @@ export interface PluginDetail extends Plugin {
   }[];
 }
 
-const url = '/api/plugins';
-export const getPlugins = (params: {
+const url = '/api/modules';
+export const getModules = (params: {
   keyword: string;
   tag?: string;
   page: number;
   page_size: number;
 }) =>
-  axios.get<{ list: Plugin[]; total: number; tags: string[] }>(url, { params });
-export const getPlugin = (id: number) =>
-  axios.get<PluginDetail>(`${url}/${id}`);
-export const deletePlugin = (id: number) => axios.delete(`${url}/${id}`);
-export function uploadPlugin(file: File) {
+  axios.get<{ list: Module[]; total: number; tags: string[] }>(url, { params });
+export const getModule = (id: number) =>
+  axios.get<ModuleDetail>(`${url}/${id}`);
+export const deleteModule = (id: number) => axios.delete(`${url}/${id}`);
+export function uploadModule(file: File) {
   const data = new FormData();
   data.append('file', file);
-  return axios.post<Plugin>(url, data);
+  return axios.post<Module>(url, data);
 }
 
 export const actionLabels = {
@@ -67,7 +67,7 @@ export const actionLabels = {
   history: '任务日志',
 };
 export type Action = keyof typeof actionLabels;
-export interface PluginTask {
+export interface ModuleTask {
   id: number;
   action: Action;
   status:
@@ -84,16 +84,16 @@ export const startTask = (
   id: number,
   action: Action,
   settings?: Record<string, unknown>
-) => axios.post<PluginTask>([url, id, 'tasks'].join('/'), { action, settings });
+) => axios.post<ModuleTask>([url, id, 'tasks'].join('/'), { action, settings });
 export const pollTask = (id: number, offset: number) =>
-  axios.get<PluginTask>(['/api/plugin-tasks', id].join('/'), {
+  axios.get<ModuleTask>(['/api/module-tasks', id].join('/'), {
     params: { offset },
   });
 export const cancelTask = (id: number) =>
-  axios.post(['/api/plugin-tasks', id, 'cancel'].join('/'));
+  axios.post(['/api/module-tasks', id, 'cancel'].join('/'));
 
 export const openPage = (id: number, name: string, trusted: boolean) =>
-  axios.post<PluginPage & { url: string }>(
+  axios.post<ModulePage & { url: string }>(
     [url, id, 'views', encodeURIComponent(name)].join('/'),
     { trusted }
   );

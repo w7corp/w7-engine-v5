@@ -1,13 +1,13 @@
 import { DEFAULT_LAYOUT } from '../base';
 import { AppRouteRecordRaw } from '../types';
 
-const PLUGIN: AppRouteRecordRaw = {
-  path: '/plugin',
-  name: 'plugin',
+const MODULE: AppRouteRecordRaw = {
+  path: '/module',
+  name: 'module',
   component: DEFAULT_LAYOUT,
-  redirect: '/plugin/list',
+  redirect: '/module/list',
   meta: {
-    locale: 'menu.plugin',
+    locale: 'menu.module',
     requiresAuth: true,
     icon: 'icon-common',
     hideChildrenInMenu: true,
@@ -16,12 +16,12 @@ const PLUGIN: AppRouteRecordRaw = {
   children: [
     {
       path: 'view/:id/:entry',
-      name: 'PluginView',
-      component: () => import('@/views/plugin/view.vue'),
+      name: 'ModuleView',
+      component: () => import('@/views/module/view.vue'),
       meta: {
-        locale: 'menu.plugin',
+        locale: 'menu.module',
         requiresAuth: true,
-        activeMenu: 'plugin',
+        activeMenu: 'module',
         hideInMenu: true,
         roles: ['*'],
         ignoreCache: true,
@@ -29,16 +29,16 @@ const PLUGIN: AppRouteRecordRaw = {
     },
     {
       path: 'list',
-      name: 'PluginList',
-      component: () => import('@/views/plugin/index.vue'),
+      name: 'ModuleList',
+      component: () => import('@/views/module/index.vue'),
       meta: {
-        locale: 'menu.plugin',
+        locale: 'menu.module',
         requiresAuth: true,
-        activeMenu: 'plugin',
+        activeMenu: 'module',
         roles: ['*'],
         ignoreCache: true,
       },
     },
   ],
 };
-export default PLUGIN;
+export default MODULE;

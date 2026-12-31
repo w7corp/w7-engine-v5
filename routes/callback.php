@@ -3,6 +3,6 @@
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 
-Route::match(['get', 'post'], 'message/{platform}', static function (): Response {
+Route::match(['get', 'post'], 'message/{callbackPlatform}', static function (): Response {
     return response('', 501);
-})->whereNumber('platform')->name('message');
+})->where('callbackPlatform', '[a-zA-Z0-9]{10,12}')->name('message');

@@ -2,18 +2,23 @@
   <a-drawer
     v-model:visible="editing"
     width="min(760px,100vw)"
-    :title="actionLabels[operation] + ' · ' + plugin?.title"
+    :title="actionLabels[operation] + ' · ' + currentModule?.title"
     :footer="true"
     :mask-closable="false"
     :closable="!busy"
     :esc-to-close="!busy"
   >
     <a-alert
-      >仅安装可信来源的插件。提交后将在服务器创建或更新容器，插件可以读取下方配置。</a-alert
+      >仅安装可信来源的模块。提交后将在服务器创建或更新容器，模块可以读取下方配置。</a-alert
     >
-    <a-form v-if="plugin" :model="values" layout="vertical" class="settings">
+    <a-form
+      v-if="currentModule"
+      :model="values"
+      layout="vertical"
+      class="settings"
+    >
       <a-form-item
-        v-for="field in plugin.form"
+        v-for="field in currentModule.form"
         :key="field.name"
         :field="field.name"
         :class="{ full: field.span === 24 }"
@@ -117,9 +122,9 @@
       >
     </div>
     <pre ref="terminal" class="terminal" :class="{ wide }">{{
-      log || '正在等待插件队列处理…'
+      log || '正在等待模块队列处理…'
     }}</pre>
-    <small>关闭窗口不会中止任务，可从插件卡片重新打开。</small>
+    <small>关闭窗口不会中止任务，可从模块卡片重新打开。</small>
   </a-modal>
 </template>
 
@@ -128,12 +133,12 @@
   import { Message, Modal } from '@arco-design/web-vue';
   import {
     actionLabels,
-    getPlugin,
+    getModule,
     startTask,
     pollTask,
     cancelTask,
-  } from '@/api/plugin';
-  import type { Action, Plugin, PluginDetail, PluginTask } from '@/api/plugin';
+  } from '@/api/module';
+  import type { Action, Module, ModuleDetail, ModuleTask } from '@/api/module';
 
   const emit = defineEmits<{ (e: 'refresh'): void }>();
   const labels = {
@@ -144,10 +149,10 @@
     succeeded: '执行成功',
     failed: '执行失败',
   };
-  const plugin = ref<PluginDetail>();
+  const currentModule = ref<ModuleDetail>();
   const values = ref<Record<string, any>>({});
   const operation = ref<Action>('install');
-  const task = ref<PluginTask>();
+  const task = ref<ModuleTask>();
   const title = ref('');
   const busy = ref(false);
   const editing = ref(false);
@@ -186,7 +191,7 @@
       emit('refresh');
     }
   }
-  function show(item: Plugin, id: number) {
+  function show(item: Module, id: number) {
     active = id;
     title.value = item.title;
     wide.value = false;
@@ -199,7 +204,7 @@
     poll(id, generation);
   }
   async function run(
-    item: Plugin,
+    item: Module,
     action: Action,
     settings?: Record<string, unknown>
   ) {
@@ -214,15 +219,15 @@
       busy.value = false;
     }
   }
-  async function open(item: Plugin, action: Action) {
+  async function open(item: Module, action: Action) {
     if (action === 'history' && item.last_task_id) {
       show(item, item.last_task_id);
       return;
     }
     if (action === 'install' || action === 'configure') {
-      const { data } = await getPlugin(item.id);
+      const { data } = await getModule(item.id);
       operation.value = action;
-      plugin.value = data;
+      currentModule.value = data;
       values.value = Object.create(null);
       data.form.forEach((field) => {
         let { value } = field;
@@ -242,8 +247,8 @@
         title: `${actionLabels[action]} · ${item.title}`,
         content:
           action === 'uninstall'
-            ? '将删除容器和运行配置，保留本地插件包和命名数据卷。确定卸载？'
-            : '停止后插件将无法访问，确定继续？',
+            ? '将删除容器和运行配置，保留本地模块包和命名数据卷。确定卸载？'
+            : '停止后模块将无法访问，确定继续？',
         onOk: () => run(item, action),
       });
       return;
@@ -251,8 +256,8 @@
     run(item, action);
   }
   async function submit() {
-    if (!plugin.value) return;
-    const missing = plugin.value.form.find((field) => {
+    if (!currentModule.value) return;
+    const missing = currentModule.value.form.find((field) => {
       const value = values.value[field.name];
       return (
         field.required &&
@@ -266,7 +271,7 @@
       Message.warning(`请填写${missing.label}`);
       return;
     }
-    await run(plugin.value, operation.value, values.value);
+    await run(currentModule.value, operation.value, values.value);
   }
   async function cancel() {
     if (task.value) await cancelTask(task.value.id);

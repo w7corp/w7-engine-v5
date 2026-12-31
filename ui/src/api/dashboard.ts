@@ -3,7 +3,7 @@ import debug from '@/utils/env';
 
 export type Vendor = 'wechat' | 'douyin' | 'kuaishou';
 export type PlatformKind = 'official' | 'miniapp' | 'minigame' | 'livegame';
-export type PluginStatus =
+export type ModuleStatus =
   | 'running'
   | 'stopped'
   | 'starting'
@@ -14,12 +14,12 @@ export interface DashboardData {
   overview: {
     platform_total: number;
     platform_enabled: number;
-    plugin_total: number;
-    plugin_running: number;
+    module_total: number;
+    module_running: number;
     user_total: number;
     user_enabled: number;
     platform_error: number;
-    plugin_error: number;
+    module_error: number;
   };
   platform_distribution: {
     vendor: Vendor;
@@ -34,11 +34,11 @@ export interface DashboardData {
     status: 'normal' | 'error' | 'disabled';
     created_at: string;
   }[];
-  plugins: {
+  modules: {
     id: string;
     name: string;
     version: string;
-    status: PluginStatus;
+    status: ModuleStatus;
   }[];
   system_info: {
     version: string;

@@ -35,11 +35,11 @@ return [
             'driver' => 'sync',
         ],
 
-        'plugin_tasks' => [
+        'module_tasks' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
-            'queue' => 'plugins',
+            'queue' => 'modules',
             'retry_after' => 960,
             'after_commit' => false,
         ],

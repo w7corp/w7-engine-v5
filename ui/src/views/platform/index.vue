@@ -170,10 +170,6 @@
         />
         <a-form-item field="logo" label="Logo">
           <ImageUpload v-model="form.logo" @uploading="uploading = $event" />
-          <template #extra
-            >支持 JPG、PNG、WebP，大小不超过 2MB，建议尺寸 200 ×
-            200px。</template
-          >
         </a-form-item>
         <a-form-item field="remark" label="备注"
           ><a-textarea
@@ -186,11 +182,17 @@
           ><a-switch v-model="form.status"
         /></a-form-item>
         <template v-if="hasDeveloperSection">
-          <h2>{{ isDouyin ? '密钥管理' : '开发者ID' }}</h2>
+          <SectionTitle
+            :title="isDouyin ? '密钥管理' : '开发者ID'"
+            :notes="
+              credentials[
+                isWechat ? 'wechat' : isDouyin ? 'douyin' : 'kuaishou'
+              ]
+            "
+          />
           <Credentials
             v-model:app-id="form.app_id"
             v-model:app-secret="form.app_secret"
-            :kuaishou="isKuaishou"
             :editing="!!editing"
           />
           <WechatFields
@@ -235,6 +237,8 @@
 
   import { imageUrl } from '@/api/upload';
   import ImageUpload from '@/components/image-upload/index.vue';
+  import SectionTitle from './forms/section-title.vue';
+  import { credentials } from './forms/section-notes';
   import Credentials from './forms/credentials.vue';
   import DouyinMiniApp from './forms/douyin/miniapp.vue';
   import WechatFields from './forms/wechat/fields.vue';

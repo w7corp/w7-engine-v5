@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string,mixed>|null $config
  * @property list<string> $tags
  */
-class Plugin extends Model
+class Module extends Model
 {
-    protected $hidden = ['manifest', 'package_path', 'readme', 'config', 'project_key', 'view_port'];
+    protected $hidden = ['manifest', 'package_path', 'readme', 'config', 'project_key', 'compose_project', 'view_port'];
 
     public function viewHost(string $name): string
     {
@@ -21,7 +21,7 @@ class Plugin extends Model
     /** @return list<array{name:string,title:string,type:string}> */
     public function pages(): array
     {
-        $lang = $this->manifest['plugin']['defaultLang'] ?? 'zh';
+        $lang = $this->manifest['module']['defaultLang'] ?? 'zh';
         $pages = [];
         foreach ($this->manifest['view'] ?? [] as $view) {
             $title = $view['title'] ?? $view['name'];

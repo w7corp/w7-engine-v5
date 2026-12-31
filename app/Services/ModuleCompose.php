@@ -3,20 +3,20 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
-use App\Models\Plugin;
+use App\Models\Module;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
-class PluginCompose
+class ModuleCompose
 {
-    public function __construct(private PluginPackage $packages) {}
+    public function __construct(private ModulePackage $packages) {}
 
     /** @return list<array<string,mixed>> */
-    public function fields(Plugin $plugin): array
+    public function fields(Module $module): array
     {
-        $lang = $plugin->manifest['plugin']['defaultLang'] ?? 'zh';
+        $lang = $module->manifest['module']['defaultLang'] ?? 'zh';
         $result = [];
-        foreach ($plugin->manifest['form'] ?? [] as $field) {
+        foreach ($module->manifest['form'] ?? [] as $field) {
             $name = $field['name'];
             $type = $field['type'];
             $multiple = $type === 'checkbox' || ($type === 'select' && filter_var($field['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN));
@@ -34,8 +34,8 @@ class PluginCompose
                 'placeholder' => $this->packages->localized($field['placeholder'] ?? '', $lang),
                 'span' => in_array($field['span'] ?? null, [12, 24], true) ? $field['span'] : 12,
                 'default' => $type === 'password' ? '••••' : ($field['default'] ?? null),
-                'value' => $type === 'password' ? null : ($plugin->config[$name] ?? $field['default'] ?? null),
-                'saved' => $type === 'password' && filled($plugin->config[$name] ?? $field['default'] ?? null),
+                'value' => $type === 'password' ? null : ($module->config[$name] ?? $field['default'] ?? null),
+                'saved' => $type === 'password' && filled($module->config[$name] ?? $field['default'] ?? null),
             ];
         }
 
@@ -45,17 +45,17 @@ class PluginCompose
     /** @param array<string,mixed> $input
      * @return array<string,mixed>
      */
-    public function settings(Plugin $plugin, array $input): array
+    public function settings(Module $module, array $input): array
     {
         $values = [];
-        foreach ($this->fields($plugin) as $i => $field) {
+        foreach ($this->fields($module) as $i => $field) {
             $name = $field['name'];
             if (! preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $name) || in_array($name, ['__proto__', 'constructor', 'prototype'], true)) {
                 throw new BusinessException('无效的配置变量名称', 422);
             }
             $value = array_key_exists($name, $input) ? $input[$name] : $field['value'];
             if ($field['type'] === 'password' && blank($value)) {
-                $value = $plugin->config[$name] ?? $plugin->manifest['form'][$i]['default'] ?? null;
+                $value = $module->config[$name] ?? $module->manifest['form'][$i]['default'] ?? null;
             }
             $allowed = Rule::in(array_column($field['values'], 'value'));
             $rules = [$field['required'] ? 'required' : 'nullable'];
@@ -92,9 +92,9 @@ class PluginCompose
     }
 
     /** @param array<string,mixed> $settings */
-    public function document(Plugin $plugin, array $settings): string
+    public function document(Module $module, array $settings): string
     {
-        $source = $this->packages->compose($plugin);
+        $source = $this->packages->compose($module);
         $this->check(! array_diff(array_keys($source), ['services', 'volumes']) && count($source['services']) <= 12);
         $volumes = $source['volumes'] ?? [];
         $this->check(is_array($volumes));
@@ -143,17 +143,17 @@ class PluginCompose
         }
 
         $this->check(! isset($output['services']['prox-gateway']));
-        if ($plugin->pages()) {
-            $output['services']['prox-gateway'] = $this->gateway($plugin);
+        if ($module->pages()) {
+            $output['services']['prox-gateway'] = $this->gateway($module);
         }
 
         return json_encode($output, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 
     /** @return array<string,mixed> */
-    private function gateway(Plugin $plugin): array
+    private function gateway(Module $module): array
     {
-        $views = $plugin->manifest['view'];
+        $views = $module->manifest['view'];
         $this->check(count($views) <= 32);
         $conf = "server_names_hash_bucket_size 128; server { listen 8080 default_server; location = /healthz { return 200; } location / { return 404; } }\n";
         $depends = [];
@@ -161,7 +161,7 @@ class PluginCompose
             $this->check(preg_match('~^tcp://([a-zA-Z][a-zA-Z0-9_-]*):([0-9]+)$~D', $view['entry'], $match) === 1);
             [, $service,$port] = $match;
             $depends[] = $service;
-            $host = $plugin->viewHost($view['name']);
+            $host = $module->viewHost($view['name']);
             $conf .= "server { listen 8080; server_name $host; location / { proxy_pass http://$service:$port; proxy_redirect off; } }\n";
         }
         // Only this managed service can publish a port. No submitted shell text.

@@ -1,7 +1,10 @@
 <template>
   <section>
     <template v-if="!official">
-      <h2>{{ vendor === 'douyin' ? '域名管理' : '服务器域名' }}</h2>
+      <SectionTitle
+        :title="vendor === 'douyin' ? '域名管理' : '服务器域名'"
+        :notes="domainNotes[vendor]"
+      />
       <a-spin v-if="loading" />
       <a-button v-else-if="!hostname" @click="loadHost">重新获取域名</a-button>
       <template v-else>
@@ -17,7 +20,10 @@
         </a-form-item>
       </template>
     </template>
-    <h2>{{ callback.title }}</h2>
+    <SectionTitle
+      :title="callback.title"
+      :notes="official ? officialCallback : callbackNotes[vendor]"
+    />
     <a-form-item v-if="official" label="JS接口安全域名">
       <div class="address">
         <a-input readonly :model-value="hostname" />
@@ -42,6 +48,13 @@
   import type { Vendor } from '@/api/dashboard';
   import { getDouyinDefaults, getKuaishouDefaults } from '@/api/platform';
   import CopyButton from '@/components/copy-button/index.vue';
+
+  import SectionTitle from './section-title.vue';
+  import {
+    domains as domainNotes,
+    callbacks as callbackNotes,
+    officialCallback,
+  } from './section-notes';
 
   const props = defineProps<{
     vendor: Vendor;

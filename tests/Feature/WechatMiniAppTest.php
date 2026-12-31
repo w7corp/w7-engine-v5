@@ -2,6 +2,7 @@
 
 use App\Models\Platform;
 use App\Models\User;
+use Sqids\Sqids;
 
 test('wechat defaults require authentication with 401', function (string $type) {
     $this->postJson("/api/platforms/wechat/$type/defaults")->assertUnauthorized();
@@ -18,8 +19,9 @@ test('wechat developer settings use server address and current host and only per
     $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{43}$/D', $defaults['encoding_aes_key']);
     $settings = ['original_id' => 'gh_demo', 'token' => $defaults['token'], 'encoding_aes_key' => $defaults['encoding_aes_key']];
     $id = $this->postJson($url, ['vendor' => 'wechat', 'type' => $type, 'name' => '示例', 'app_id' => 'wx_example', 'config' => $settings + ['app_secret' => 'secret']])->assertCreated()->json('data.id');
+    $callbackKey = (new Sqids(minLength: 10))->encode([$id]);
     $detail = $url.'/'.$id;
-    $this->getJson($detail)->assertOk()->assertJson(['data' => ['config' => $settings]])->assertJsonPath('data.config.server_url', "https://api.example.org:8443/callback/message/$id");
+    $this->getJson($detail)->assertOk()->assertJson(['data' => ['config' => $settings]])->assertJsonPath('data.config.server_url', "https://api.example.org:8443/callback/message/$callbackKey");
     $new = $this->postJson($url."/wechat/$type/defaults")->assertOk()->json('data');
     foreach (['token', 'encoding_aes_key'] as $key) {
         $this->assertNotSame($new[$key], $settings[$key]);
@@ -28,7 +30,7 @@ test('wechat developer settings use server address and current host and only per
     $this->getJson($detail)->assertJson(['data' => ['config' => $settings]]);
     $this->patchJson($detail, ['config' => ['token' => $new['token']]])->assertOk();
     $this->getJson("https://new.example.org/api/platforms/$id")->assertJsonPath('data.config.host', 'new.example.org')
-        ->assertJsonPath('data.config.server_url', "https://new.example.org/callback/message/$id")
+        ->assertJsonPath('data.config.server_url', "https://new.example.org/callback/message/$callbackKey")
         ->assertJsonPath('data.config.token', $new['token'])->assertJsonPath('data.config.encoding_aes_key', $settings['encoding_aes_key']);
     $this->getJson($url)->assertJsonMissingPath('data.list.0.config');
 })->with(['official', 'miniapp']);
@@ -59,10 +61,19 @@ test('other miniapps reject wechat developer fields', function () {
     }
 });
 
-test('message callback returns 501 until message handling is implemented', function () {
-    $this->get('/callback/message/9')->assertStatus(501);
-    $this->post('/callback/message/9')->assertStatus(501);
-    $this->get('/callback/message/invalid')->assertNotFound();
+test('message callbacks only resolve the canonical Sqid for an existing platform', function () {
+    $platform = Platform::factory()->create(['id' => 13]);
+    $url = '/callback/message/2KY5XM6frI';
+    $this->get($url)->assertStatus(501);
+    $this->post($url)->assertStatus(501);
+
+    $multiple = (new Sqids(minLength: 10))->encode([13, 1]);
+    foreach (['13', 'invalid', '2KY5XM6frX', '2KY5XM6frI123', $multiple] as $invalid) {
+        $this->get('/callback/message/'.$invalid)->assertNotFound();
+    }
+
+    $platform->delete();
+    $this->post($url)->assertNotFound();
 });
 
 test('official accounts reject computed addresses and miniapp domain fields with 422', function () {

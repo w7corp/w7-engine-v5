@@ -8,7 +8,7 @@ import localeSettings from './en-US/settings';
 export default {
   'menu.dashboard': 'Dashboard',
   'menu.platform': 'Platforms',
-  'menu.plugin': 'Plugins',
+  'menu.module': 'Modules',
   'menu.server.dashboard': 'Dashboard-Server',
   'menu.server.workplace': 'Workplace-Server',
   'menu.server.monitor': 'Monitor-Server',

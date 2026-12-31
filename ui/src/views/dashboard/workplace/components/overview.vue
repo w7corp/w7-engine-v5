@@ -32,8 +32,8 @@
         name: 'installed',
         icon: 'code-sandbox',
         color: 'var(--purple-6)',
-        value: s.plugin_total,
-        detail: t('dashboard.active', { n: s.plugin_running }),
+        value: s.module_total,
+        detail: t('dashboard.active', { n: s.module_running }),
       },
       {
         name: 'users',
@@ -46,10 +46,10 @@
         name: 'issues',
         icon: 'exclamation-circle',
         color: 'var(--orange-6)',
-        value: s.platform_error + s.plugin_error,
+        value: s.platform_error + s.module_error,
         detail: t('dashboard.breakdown', {
           platform: s.platform_error,
-          plugin: s.plugin_error,
+          module: s.module_error,
         }),
       },
     ];

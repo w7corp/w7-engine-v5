@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Plugin;
+use App\Models\Module;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
@@ -11,19 +11,19 @@ use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
-class PluginGateway
+class ModuleGateway
 {
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
-        if (! preg_match('/^pv-[a-f0-9]{40}\./', $host)) {
+        if (! preg_match('/^mv-[a-f0-9]{40}\./', $host)) {
             return $next($request);
         }
 
         // A short-lived host grants one page only. Never fall through to admin routes.
-        $grant = Cache::get('plugin-view:'.$host);
+        $grant = Cache::get('module-view:'.$host);
         if (! $grant) {
-            return response('页面已过期，请刷新插件', 410);
+            return response('页面已过期，请刷新模块', 410);
         }
         $origin = $grant['origin'];
         $self = $request->getSchemeAndHttpHost();
@@ -47,15 +47,15 @@ class PluginGateway
         if (! $token || $token->expires_at?->isPast()) {
             return response('登录已失效', 401, $headers);
         }
-        $plugin = Plugin::query()->select(['id', 'project_key', 'install_status', 'runtime_status', 'view_port'])->find((int) $grant['plugin']);
-        if (! $plugin || $plugin->install_status !== 'installed' || $plugin->runtime_status !== 'running' || ! $plugin->view_port || $plugin->view_port !== $grant['port']) {
-            return response('插件不可用，请重新打开', 409, $headers);
+        $module = Module::query()->select(['id', 'project_key', 'install_status', 'runtime_status', 'view_port'])->find((int) $grant['module']);
+        if (! $module || $module->install_status !== 'installed' || $module->runtime_status !== 'running' || ! $module->view_port || $module->view_port !== $grant['port']) {
+            return response('模块不可用，请重新打开', 409, $headers);
         }
         $uri = $request->getRequestUri();
         if (! str_starts_with($uri, '/') || str_starts_with($uri, '//') || str_contains($uri, '\\')) {
             return response('', 400, $headers);
         }
-        $forward = ['Host' => $plugin->viewHost($grant['page'])];
+        $forward = ['Host' => $module->viewHost($grant['page'])];
         foreach (['Accept', 'Content-Type', 'Accept-Language', 'Range'] as $key) {
             if ($request->headers->has($key)) {
                 $forward[$key] = $request->header($key);
@@ -64,14 +64,14 @@ class PluginGateway
         try {
             $upstream = Http::withoutRedirecting()->connectTimeout(3)->timeout(20)->withHeaders($forward)
                 ->withOptions(['proxy' => '', 'stream' => true])
-                ->send($request->getMethod(), 'http://127.0.0.1:'.$plugin->view_port.$uri, ['body' => $request->getContent()]);
+                ->send($request->getMethod(), 'http://127.0.0.1:'.$module->view_port.$uri, ['body' => $request->getContent()]);
         } catch (ConnectionException) {
-            return response('插件服务连接失败', 502, $headers);
+            return response('模块服务连接失败', 502, $headers);
         }
         if ($upstream->redirect()) {
             $location = $upstream->header('Location');
             if (! preg_match('~^/(?!/)[^\\\\]*$~D', $location)) {
-                return response('插件重定向无效', 502, $headers);
+                return response('模块重定向无效', 502, $headers);
             }
             $headers['Location'] = $self.$location;
         }

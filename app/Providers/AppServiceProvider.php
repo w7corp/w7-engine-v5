@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Platform;
 use App\Models\User;
+use App\Services\PlatformCallback;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -27,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Route::bind('callbackPlatform', static fn (string $key): Platform => app(PlatformCallback::class)->resolve($key));
 
         Sanctum::authenticateAccessTokensUsing(
             static fn (PersonalAccessToken $token, bool $valid): bool => $valid

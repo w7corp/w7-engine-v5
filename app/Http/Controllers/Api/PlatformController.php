@@ -9,6 +9,7 @@ use App\Models\DouyinMiniAppConfig;
 use App\Models\KuaishouMiniAppConfig;
 use App\Models\Platform;
 use App\Models\WechatConfig;
+use App\Services\PlatformCallback;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Illuminate\Validation\Rule;
 
 class PlatformController extends Controller
 {
+    public function __construct(private readonly PlatformCallback $callbacks) {}
+
     public function types(): JsonResponse
     {
         return $this->success(Platform::TYPES);
@@ -54,7 +57,7 @@ class PlatformController extends Controller
     {
         return [
             'host' => $request->getHost(),
-            'server_url' => $platform ? route('callback.message', ['platform' => $platform]) : null,
+            'server_url' => $platform ? route('callback.message', ['callbackPlatform' => $this->callbacks->encode($platform->id)]) : null,
         ];
     }
 

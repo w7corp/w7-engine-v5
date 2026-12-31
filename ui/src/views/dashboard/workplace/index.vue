@@ -13,7 +13,7 @@
       <QuickActions @open="pending" />
       <div class="panels">
         <PlatformChart :items="data.platform_distribution" />
-        <PluginStatus :items="data.plugins" @open="pending('plugins')" />
+        <ModuleStatus :items="data.modules" @open="pending('modules')" />
         <RecentPlatform
           :items="data.recent_platforms"
           @open="pending('manage')"
@@ -43,7 +43,7 @@
   import Overview from './components/overview.vue';
   import QuickActions from './components/quick-actions.vue';
   import PlatformChart from './components/platform-chart.vue';
-  import PluginStatus from './components/plugin-status.vue';
+  import ModuleStatus from './components/module-status.vue';
   import RecentPlatform from './components/recent-platform.vue';
   import SystemInfo from './components/system-info.vue';
 
@@ -64,6 +64,13 @@
     }
   }
   function pending(key: string) {
+    if (key === 'install' || key === 'modules') {
+      router.push({
+        name: 'ModuleList',
+        state: { uploadModule: key === 'install' },
+      });
+      return;
+    }
     if (key === 'add' || key === 'manage') {
       router.push({
         name: 'PlatformList',

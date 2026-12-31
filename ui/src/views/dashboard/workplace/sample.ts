@@ -4,12 +4,12 @@ const sampleDashboard: DashboardData = {
   overview: {
     platform_total: 24,
     platform_enabled: 22,
-    plugin_total: 12,
-    plugin_running: 11,
+    module_total: 12,
+    module_running: 11,
     user_total: 8,
     user_enabled: 7,
     platform_error: 1,
-    plugin_error: 1,
+    module_error: 1,
   },
   platform_distribution: [
     { vendor: 'wechat', kind: 'official', count: 4 },
@@ -63,12 +63,12 @@ const sampleDashboard: DashboardData = {
       created_at: '2026-12-20',
     },
   ],
-  plugins: [
-    { id: 'mall', name: '商城插件', version: '1.2.0', status: 'running' },
+  modules: [
+    { id: 'mall', name: '商城模块', version: '1.2.0', status: 'running' },
     { id: 'live', name: '直播互动', version: '1.0.3', status: 'running' },
     { id: 'media', name: '素材管理', version: '1.1.0', status: 'running' },
     { id: 'stats', name: '数据统计', version: '1.0.0', status: 'running' },
-    { id: 'demo', name: '示例插件', version: '1.0.3', status: 'error' },
+    { id: 'demo', name: '示例模块', version: '1.0.3', status: 'error' },
   ],
   system_info: {
     version: 'v1.0.0',

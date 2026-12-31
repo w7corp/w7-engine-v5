@@ -44,10 +44,10 @@
 
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { actionLabels } from '@/api/plugin';
-  import type { Plugin, Action } from '@/api/plugin';
+  import { actionLabels } from '@/api/module';
+  import type { Module, Action } from '@/api/module';
 
-  const props = defineProps<{ item: Plugin }>();
+  const props = defineProps<{ item: Module }>();
   const emit = defineEmits<{ (e: 'action', action: Action): void }>();
   const states: Record<string, string> = {
     running: '运行中',

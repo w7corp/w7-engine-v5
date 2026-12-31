@@ -1,10 +1,10 @@
 <template>
-  <a-card :title="$t('dashboard.pluginStatus')">
+  <a-card :title="$t('dashboard.moduleStatus')">
     <template #extra
       ><a-link @click="$emit('open')"
         >{{ $t('dashboard.all') }}<icon-right /></a-link
     ></template>
-    <div v-for="item in visible" :key="item.id" class="plugin">
+    <div v-for="item in visible" :key="item.id" class="module">
       <span class="symbol" :class="item.id"
         ><component :is="'icon-' + (icons[item.id] || 'apps')"
       /></span>
@@ -22,7 +22,7 @@
   import { computed } from 'vue';
   import type { DashboardData } from '@/api/dashboard';
 
-  const props = defineProps<{ items: DashboardData['plugins'] }>();
+  const props = defineProps<{ items: DashboardData['modules'] }>();
   defineEmits<{ (event: 'open'): void }>();
   const icons: Record<string, string> = {
     demo: 'experiment',
@@ -48,14 +48,14 @@
 </script>
 
 <style scoped lang="less">
-  .plugin {
+  .module {
     display: flex;
     gap: 10px;
     align-items: center;
     height: 46px;
   }
 
-  .plugin + .plugin {
+  .module + .module {
     border-top: 1px solid var(--color-border-1);
   }
 

@@ -23,7 +23,6 @@
           />
           <CopyButton :value="modelValue.server_ip" />
         </div>
-        <template #extra>服务器本地地址，可能与公网出口 IP 不同。</template>
       </a-form-item>
       <MiniAppAddresses
         vendor="wechat"
@@ -48,12 +47,12 @@
             @update:model-value="change(item.field, $event)"
           />
           <div class="actions">
-            <a-button
+            <!-- <a-button
               type="text"
               size="small"
               @click="editing[item.field] = !editing[item.field]"
               >{{ editing[item.field] ? '完成' : '修改' }}</a-button
-            >
+            > -->
             <a-popconfirm
               :content="'确认重新生成 ' + item.label + '？保存平台后生效。'"
               @ok="generate(item.field)"
@@ -69,9 +68,6 @@
             <CopyButton :value="modelValue[item.field]" />
           </div>
         </div>
-        <template v-if="editing[item.field]" #extra
-          >请输入 {{ item.length }} 位数字或大小写字母。</template
-        >
       </a-form-item>
     </template>
   </section>
@@ -100,7 +96,7 @@
       return [];
     return [
       {
-        required: true,
+        // required: true,
         match: new RegExp(`^[a-zA-Z0-9]{${item.length}}$`),
         message: `${item.label} 必须为 ${item.length} 位数字或大小写字母`,
       },

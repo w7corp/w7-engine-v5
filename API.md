@@ -1,6 +1,6 @@
 # w7-engine-v5 普通 JSON API 响应规范
 
-后端和管理端共用本规范。适用范围为主系统的普通 JSON API。平台回调、文件下载、插件代理、事件流和健康检查遵循各自协议。
+后端和管理端共用本规范。适用范围为主系统的普通 JSON API。平台回调、文件下载、模块代理、事件流和健康检查遵循各自协议。
 
 ## 控制器与服务
 
@@ -17,7 +17,7 @@ return $this->success(message: '设置已保存，重启后生效');
 ```php
 throw new BusinessException('用户名已存在');
 throw new BusinessException('用户名或密码错误', 401);
-throw new BusinessException('插件已安装', 409, ['id' => $id]);
+throw new BusinessException('模块已安装', 409, ['id' => $id]);
 ```
 
 控制器和服务均可抛 App\Exceptions\BusinessException。第一个参数为提示内容，第二个参数为 HTTP 状态码，限 4xx，默认 400。第三个参数为可选数据。只有可公开的提示和数据可放入业务异常。新增异常可继承该类。系统故障交给 Laravel 记录，禁止将底层异常原文传给客户端。

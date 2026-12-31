@@ -1,7 +1,7 @@
 <?php
 
 use App\Exceptions\BusinessException;
-use App\Http\Middleware\PluginGateway;
+use App\Http\Middleware\ModuleGateway;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(PluginGateway::class);
+        $middleware->prepend(ModuleGateway::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $error, Request $request) {

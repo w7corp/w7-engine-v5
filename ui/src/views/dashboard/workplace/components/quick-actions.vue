@@ -19,7 +19,7 @@
     ['add', 'plus-circle'],
     ['manage', 'apps'],
     ['install', 'cloud-download'],
-    ['plugins', 'code-sandbox'],
+    ['modules', 'code-sandbox'],
     ['accounts', 'user-group'],
     ['settings', 'settings'],
   ];

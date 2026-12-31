@@ -1,11 +1,11 @@
 <template>
-  <section class="plugins">
-    <h1>插件管理</h1>
+  <section class="modules">
+    <h1>模块管理</h1>
     <a-card :bordered="false">
       <div class="toolbar">
         <a-input-search
           v-model="keyword"
-          placeholder="搜索插件名称或标识"
+          placeholder="搜索模块名称或标识"
           :max-length="191"
           allow-clear
           @search="search"
@@ -49,10 +49,10 @@
                 label
               }}</a-tag></div
             >
-            <plugin-entries :item="item" />
+            <module-entries :item="item" />
             <div class="actions">
               <small>v{{ item.version }}</small>
-              <plugin-actions :item="item" @action="operate(item, $event)" />
+              <module-actions :item="item" @action="operate(item, $event)" />
               <a-button size="small" @click="inspect(item.id)"
                 >查看详情</a-button
               >
@@ -60,7 +60,7 @@
                 v-if="
                   item.install_status === 'uninstalled' && !item.active_task_id
                 "
-                :content="'确定删除「' + item.title + '」的本地插件包？'"
+                :content="'确定删除「' + item.title + '」的本地模块包？'"
                 type="warning"
                 @ok="remove(item.id)"
               >
@@ -78,7 +78,7 @@
         <a-empty
           v-else-if="!loading"
           :description="
-            filtered ? '没有匹配的插件' : '暂无插件，点击「本地上传」添加插件包'
+            filtered ? '没有匹配的模块' : '暂无模块，点击「本地上传」添加模块包'
           "
         />
       </a-spin>
@@ -108,7 +108,7 @@
       >
         <template #upload-button>
           <div class="drop"
-            ><icon-archive />{{ file ? file.name : '点击选择插件包，或拖到此处'
+            ><icon-archive />{{ file ? file.name : '点击选择模块包，或拖到此处'
             }}<small>{{
               file ? '点击重新选择' : '支持单个 ZIP 文件，最大 2 MB'
             }}</small></div
@@ -116,11 +116,12 @@
         </template>
       </a-upload>
       <p class="hint"
-        >请仅上传来源可信的插件。上传后插件将显示为“未安装”，不会自动启动容器。</p
+        >请仅上传来源可信的模块。上传后模块将显示为“未安装”，不会自动启动容器。</p
       >
       <p class="hint"
-        >ZIP 内需包含一个以插件标识命名的目录，目录下应有 manifest.yaml 和
-        docker-compose.yaml。</p
+        >ZIP 内需包含一个以模块标识命名的目录，目录下应有 manifest.yaml 和
+        docker-compose.yaml。请在 manifest.yaml 的 module
+        字段中填写模块信息。</p
       >
       <template #footer
         ><a-space>
@@ -139,13 +140,13 @@
     </a-drawer>
     <a-drawer
       v-model:visible="detailVisible"
-      title="插件详情"
+      title="模块详情"
       :width="wide ? '100vw' : 'min(960px, 100vw)'"
       :footer="false"
     >
       <template #title
         ><div class="detail-title"
-          >插件详情<a-button
+          >模块详情<a-button
             type="text"
             :aria-label="wide ? '退出全屏' : '全屏'"
             @click="wide = !wide"
@@ -169,9 +170,9 @@
               >
             </div>
           </div>
-          <plugin-actions :item="detail" @action="operate(detail, $event)" />
+          <module-actions :item="detail" @action="operate(detail, $event)" />
           <a-divider />
-          <plugin-entries :item="detail" expanded />
+          <module-entries :item="detail" expanded />
           <div v-if="detail.form.length" class="variables">
             <table
               ><thead
@@ -192,11 +193,11 @@
             class="markdown"
             v-html="detail.readme"
           ></div>
-          <a-empty v-else description="暂无插件说明" />
+          <a-empty v-else description="暂无模块说明" />
         </template>
       </a-spin>
     </a-drawer>
-    <plugin-runtime ref="runtime" @refresh="load(page)" />
+    <module-runtime ref="runtime" @refresh="load(page)" />
   </section>
 </template>
 
@@ -204,30 +205,30 @@
   import { ref, computed } from 'vue';
   import { Message } from '@arco-design/web-vue';
   import {
-    getPlugins,
-    getPlugin,
-    uploadPlugin,
-    deletePlugin,
-  } from '@/api/plugin';
-  import type { Plugin, PluginDetail, Action } from '@/api/plugin';
+    getModules,
+    getModule,
+    uploadModule,
+    deleteModule,
+  } from '@/api/module';
+  import type { Module, ModuleDetail, Action } from '@/api/module';
 
-  import PluginEntries from './entries.vue';
-  import PluginRuntime from './runtime.vue';
-  import PluginActions from './actions.vue';
+  import ModuleEntries from './entries.vue';
+  import ModuleRuntime from './runtime.vue';
+  import ModuleActions from './actions.vue';
 
-  const runtime = ref<InstanceType<typeof PluginRuntime>>();
+  const runtime = ref<InstanceType<typeof ModuleRuntime>>();
   const statusText = {
     installed: '已安装',
     uninstalled: '未安装',
     failed: '待清理',
   };
   const detailVisible = ref(false);
-  function operate(item: Plugin | undefined, action: Action) {
+  function operate(item: Module | undefined, action: Action) {
     if (!item) return;
     detailVisible.value = false;
     runtime.value?.open(item, action);
   }
-  const items = ref<Plugin[]>([]);
+  const items = ref<Module[]>([]);
   const tags = ref<string[]>([]);
   const keyword = ref('');
   const tag = ref<string>();
@@ -241,7 +242,7 @@
   const uploadVisible = ref(false);
   const file = ref<File>();
   const wide = ref(false);
-  const detail = ref<PluginDetail>();
+  const detail = ref<ModuleDetail>();
   let listRequest = 0;
   let detailRequest = 0;
   async function load(current = 1) {
@@ -249,7 +250,7 @@
     const request = listRequest;
     loading.value = true;
     try {
-      const { data } = await getPlugins({
+      const { data } = await getModules({
         page: current,
         page_size: pageSize,
         keyword: keyword.value.trim(),
@@ -274,7 +275,7 @@
   function select(value: File) {
     file.value = undefined;
     if (!/\.zip$/i.test(value.name) || value.size > 2 * 1024 * 1024)
-      Message.error('请选择不超过 2 MB 的 ZIP 插件包');
+      Message.error('请选择不超过 2 MB 的 ZIP 模块包');
     else file.value = value;
     return false;
   }
@@ -282,9 +283,9 @@
     if (!file.value || uploading.value) return;
     uploading.value = true;
     try {
-      await uploadPlugin(file.value);
+      await uploadModule(file.value);
       uploadVisible.value = false;
-      Message.success('插件包已上传');
+      Message.success('模块包已上传');
       keyword.value = '';
       tag.value = undefined;
       await load();
@@ -299,7 +300,7 @@
     wide.value = false;
     detailVisible.value = true;
     try {
-      const { data } = await getPlugin(id);
+      const { data } = await getModule(id);
       if (request === detailRequest) detail.value = data;
     } catch {
       if (request === detailRequest) detailVisible.value = false;
@@ -309,8 +310,8 @@
     if (deleting.value) return;
     deleting.value = id;
     try {
-      await deletePlugin(id);
-      Message.success('插件包已删除');
+      await deleteModule(id);
+      Message.success('模块包已删除');
       if (total.value === 1) tag.value = undefined;
       await load(
         items.value.length === 1 ? Math.max(1, page.value - 1) : page.value
@@ -323,11 +324,18 @@
     if (value === null || value === '') return '—';
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
   }
+  if (window.history.state?.uploadModule) {
+    window.history.replaceState(
+      { ...window.history.state, uploadModule: false },
+      ''
+    );
+    openUpload();
+  }
   load();
 </script>
 
 <style scoped lang="less">
-  .plugins {
+  .modules {
     padding: 18px 20px 24px;
   }
   h1 {

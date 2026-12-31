@@ -12,22 +12,22 @@
   >
     <strong>{{ title }}</strong>
     <p
-      >插件可读取主应用版本、语言和主题。以下权限仅对当前页面的 SDK
+      >模块可读取主应用版本、语言和主题。以下权限仅对当前页面的 SDK
       连接有效。</p
     >
     <div class="permission">
       <div
         ><b>写入剪贴板</b
-        ><p>允许插件覆盖剪贴板中的文本。不会读取已有内容。</p></div
+        ><p>允许模块覆盖剪贴板中的文本。不会读取已有内容。</p></div
       >
       <a-switch v-model="copy" aria-label="写入剪贴板" />
     </div>
     <div class="permission">
-      <div><b>下载文件</b><p>允许插件通过管理端发起文件下载。</p></div>
+      <div><b>下载文件</b><p>允许模块通过管理端发起文件下载。</p></div>
       <a-switch v-model="download" aria-label="下载文件" />
     </div>
     <a-alert
-      >更改权限将刷新插件，未保存的内容可能丢失。切换入口或离开页面后，授权自动清除。</a-alert
+      >更改权限将刷新模块，未保存的内容可能丢失。切换入口或离开页面后，授权自动清除。</a-alert
     >
   </a-modal>
 </template>

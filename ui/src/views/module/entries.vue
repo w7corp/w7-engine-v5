@@ -45,9 +45,9 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import { useRouter } from 'vue-router';
-  import type { Plugin } from '@/api/plugin';
+  import type { Module } from '@/api/module';
 
-  const props = defineProps<{ item: Plugin; expanded?: boolean }>();
+  const props = defineProps<{ item: Module; expanded?: boolean }>();
   const router = useRouter();
   const available = computed(
     () =>
@@ -57,7 +57,7 @@
       !props.item.active_task_id
   );
   function open(entry: string) {
-    router.push({ name: 'PluginView', params: { id: props.item.id, entry } });
+    router.push({ name: 'ModuleView', params: { id: props.item.id, entry } });
   }
 </script>
 
