@@ -64,7 +64,6 @@ export const actionLabels = {
   logs: '运行日志',
   status: '刷新状态',
   uninstall: '卸载',
-  history: '任务日志',
 };
 export type Action = keyof typeof actionLabels;
 export interface ModuleTask {

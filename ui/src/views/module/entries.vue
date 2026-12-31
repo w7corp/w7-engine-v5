@@ -1,20 +1,18 @@
 <template>
   <div
-    v-if="
-      item.views.length && (expanded || item.install_status === 'installed')
-    "
+    v-if="item.views.length && item.install_status === 'installed'"
     class="entries"
   >
     <template v-if="available">
       <a-button
-        v-for="page in item.views.slice(0, expanded ? undefined : 2)"
+        v-for="page in item.views.slice(0, 2)"
         :key="page.name"
         :title="page.title + ' · ' + page.type"
         @click="open(page.name)"
       >
         <template #icon><icon-play-arrow /></template>{{ page.title }}
       </a-button>
-      <a-dropdown v-if="!expanded && item.views.length > 2" trigger="click">
+      <a-dropdown v-if="item.views.length > 2" trigger="click">
         <a-button aria-label="更多页面"><icon-more /></a-button>
         <template #content
           ><a-doption
@@ -35,9 +33,6 @@
         "
         >请在设置中保存并重新部署以启用页面代理</small
       >
-      <a-tag v-for="page in expanded ? item.views : []" :key="page.name"
-        >{{ page.title }} · {{ page.type }}</a-tag
-      >
     </template>
   </div>
 </template>
@@ -47,7 +42,7 @@
   import { useRouter } from 'vue-router';
   import type { Module } from '@/api/module';
 
-  const props = defineProps<{ item: Module; expanded?: boolean }>();
+  const props = defineProps<{ item: Module }>();
   const router = useRouter();
   const available = computed(
     () =>

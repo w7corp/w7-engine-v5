@@ -17,11 +17,11 @@ beforeEach(function () {
 
 function uploadRuntimeExample(?string $compose = null): string
 {
-    $file = UploadedFile::fake()->createWithContent('demo.zip', file_get_contents(base_path('tests/Fixtures/prox-demo.zip')));
+    $file = UploadedFile::fake()->createWithContent('w7-v5-demo-1.0.0.zip', file_get_contents(base_path('tests/Fixtures/w7-v5-demo-1.0.0.zip')));
     if ($compose !== null) {
         $zip = new ZipArchive;
         $zip->open($file->getPathname());
-        $zip->addFromString('prox-demo/docker-compose.yaml', $compose);
+        $zip->addFromString('w7-v5-demo/docker-compose.yaml', $compose);
         $zip->close();
     }
     test()->actingAs(User::factory()->create());

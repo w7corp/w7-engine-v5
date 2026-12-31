@@ -52,26 +52,19 @@
             <module-entries :item="item" />
             <div class="actions">
               <small>v{{ item.version }}</small>
-              <module-actions :item="item" @action="operate(item, $event)" />
-              <a-button size="small" @click="inspect(item.id)"
+              <module-status
+                v-if="item.runtime_status && !item.active_task_id"
+                :item="item"
+              />
+              <a-button
+                type="primary"
+                size="small"
+                @click="settingsId = item.id"
+                >操作</a-button
+              >
+              <!-- <a-button size="small" @click="inspect(item.id)"
                 >查看详情</a-button
-              >
-              <a-popconfirm
-                v-if="
-                  item.install_status === 'uninstalled' && !item.active_task_id
-                "
-                :content="'确定删除「' + item.title + '」的本地模块包？'"
-                type="warning"
-                @ok="remove(item.id)"
-              >
-                <a-button
-                  status="danger"
-                  size="small"
-                  :loading="deleting === item.id"
-                  :disabled="!!deleting"
-                  >删除</a-button
-                >
-              </a-popconfirm>
+              > -->
             </div>
           </article>
         </div>
@@ -141,18 +134,9 @@
     <a-drawer
       v-model:visible="detailVisible"
       title="模块详情"
-      :width="wide ? '100vw' : 'min(960px, 100vw)'"
+      width="min(900px, 100vw)"
       :footer="false"
     >
-      <template #title
-        ><div class="detail-title"
-          >模块详情<a-button
-            type="text"
-            :aria-label="wide ? '退出全屏' : '全屏'"
-            @click="wide = !wide"
-            ><icon-fullscreen-exit v-if="wide" /><icon-fullscreen
-              v-else /></a-button></div
-      ></template>
       <a-spin :loading="!detail" class="list">
         <template v-if="detail">
           <div class="identity summary">
@@ -170,23 +154,7 @@
               >
             </div>
           </div>
-          <module-actions :item="detail" @action="operate(detail, $event)" />
           <a-divider />
-          <module-entries :item="detail" expanded />
-          <div v-if="detail.form.length" class="variables">
-            <table
-              ><thead
-                ><tr><th>变量名</th><th>默认值</th><th>说明</th></tr></thead
-              >
-              <tbody
-                ><tr v-for="field in detail.form" :key="field.name">
-                  <td>{{ field.name }}</td
-                  ><td>{{ formatValue(field.default) }}</td
-                  ><td>{{ field.description || field.label }}</td>
-                </tr></tbody
-              ></table
-            >
-          </div>
           <!-- The API strips raw HTML, external images and unsafe Markdown links. -->
           <div
             v-if="detail.readme"
@@ -197,37 +165,33 @@
         </template>
       </a-spin>
     </a-drawer>
-    <module-runtime ref="runtime" @refresh="load(page)" />
+    <module-runtime
+      v-if="settingsId"
+      :id="settingsId"
+      @close="settingsId = undefined"
+      @refresh="load(page)"
+      @removed="removed"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue';
+  import { ref, computed, onBeforeUnmount } from 'vue';
   import { Message } from '@arco-design/web-vue';
-  import {
-    getModules,
-    getModule,
-    uploadModule,
-    deleteModule,
-  } from '@/api/module';
-  import type { Module, ModuleDetail, Action } from '@/api/module';
+  import { getModules, getModule, uploadModule } from '@/api/module';
+  import type { Module, ModuleDetail } from '@/api/module';
 
   import ModuleEntries from './entries.vue';
   import ModuleRuntime from './runtime.vue';
-  import ModuleActions from './actions.vue';
+  import ModuleStatus from './status.vue';
 
-  const runtime = ref<InstanceType<typeof ModuleRuntime>>();
+  const settingsId = ref<number>();
   const statusText = {
     installed: '已安装',
     uninstalled: '未安装',
     failed: '待清理',
   };
   const detailVisible = ref(false);
-  function operate(item: Module | undefined, action: Action) {
-    if (!item) return;
-    detailVisible.value = false;
-    runtime.value?.open(item, action);
-  }
   const items = ref<Module[]>([]);
   const tags = ref<string[]>([]);
   const keyword = ref('');
@@ -238,17 +202,21 @@
   const pageSize = 12;
   const loading = ref(false);
   const uploading = ref(false);
-  const deleting = ref<number>();
   const uploadVisible = ref(false);
   const file = ref<File>();
-  const wide = ref(false);
   const detail = ref<ModuleDetail>();
   let listRequest = 0;
   let detailRequest = 0;
-  async function load(current = 1) {
+  let refreshTimer: number | undefined;
+  onBeforeUnmount(() => {
+    listRequest += 1;
+    window.clearTimeout(refreshTimer);
+  });
+  async function load(current = 1, background = false) {
+    window.clearTimeout(refreshTimer);
     listRequest += 1;
     const request = listRequest;
-    loading.value = true;
+    loading.value = !background;
     try {
       const { data } = await getModules({
         page: current,
@@ -261,6 +229,9 @@
       tags.value = data.tags;
       total.value = data.total;
       page.value = current;
+      if (items.value.some((item) => item.active_task_id)) {
+        refreshTimer = window.setTimeout(() => load(current, true), 4000);
+      }
     } finally {
       if (request === listRequest) loading.value = false;
     }
@@ -297,7 +268,6 @@
     detailRequest += 1;
     const request = detailRequest;
     detail.value = undefined;
-    wide.value = false;
     detailVisible.value = true;
     try {
       const { data } = await getModule(id);
@@ -306,23 +276,10 @@
       if (request === detailRequest) detailVisible.value = false;
     }
   }
-  async function remove(id: number) {
-    if (deleting.value) return;
-    deleting.value = id;
-    try {
-      await deleteModule(id);
-      Message.success('模块包已删除');
-      if (total.value === 1) tag.value = undefined;
-      await load(
-        items.value.length === 1 ? Math.max(1, page.value - 1) : page.value
-      );
-    } finally {
-      deleting.value = undefined;
-    }
-  }
-  function formatValue(value: unknown) {
-    if (value === null || value === '') return '—';
-    return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  function removed() {
+    settingsId.value = undefined;
+    if (total.value === 1) tag.value = undefined;
+    load(items.value.length === 1 ? Math.max(1, page.value - 1) : page.value);
   }
   if (window.history.state?.uploadModule) {
     window.history.replaceState(
@@ -346,8 +303,7 @@
   .toolbar,
   .actions,
   .tags,
-  .identity,
-  .detail-title {
+  .identity {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -395,9 +351,6 @@
   }
   .actions {
     flex-wrap: wrap;
-  }
-  .summary + .runtime-actions {
-    margin-top: 16px;
   }
   .status.installed {
     background: rgb(var(--green-6));
@@ -495,33 +448,9 @@
     margin-top: 20px;
     line-height: 22px;
   }
-  .detail-title {
-    justify-content: space-between;
-  }
   .summary img {
     width: 76px;
     height: 76px;
-  }
-  .variables {
-    overflow: auto;
-    margin: 22px 0;
-  }
-  table {
-    width: 100%;
-    min-width: 510px;
-    border-collapse: collapse;
-    table-layout: fixed;
-    color: var(--color-text-1);
-  }
-  td,
-  th {
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--color-border-2);
-    overflow-wrap: anywhere;
-  }
-  th {
-    background: var(--color-fill-2);
   }
   .markdown {
     margin-top: 32px;

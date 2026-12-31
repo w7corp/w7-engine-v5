@@ -12,7 +12,7 @@ function installedViewExample(): Module
 {
     Storage::fake('local');
     $token = User::factory()->create()->createToken('view-test')->plainTextToken;
-    $file = UploadedFile::fake()->createWithContent('demo.zip', file_get_contents(base_path('tests/Fixtures/prox-demo.zip')));
+    $file = UploadedFile::fake()->createWithContent('w7-v5-demo-1.0.1.zip', file_get_contents(base_path('tests/Fixtures/w7-v5-demo-1.0.1.zip')));
     $id = test()->withToken($token)->postJson('/api/modules', ['file' => $file])->assertCreated()->json('data.id');
     $module = Module::findOrFail($id);
     $module->forceFill(['project_key' => (string) Str::uuid(), 'install_status' => 'installed', 'runtime_status' => 'running', 'view_port' => 43210])->save();
@@ -36,12 +36,14 @@ test('page issuance requires login, running module, known entry and explicit Wuj
 test('only the managed gateway publishes a loopback port and each view has a different upstream host', function () {
     $module = installedViewExample();
     $compose = app(ModuleCompose::class);
-    $doc = $compose->document($module, $compose->settings($module, ['DISPLAY_MESSAGE' => 'test']));
+    $doc = $compose->document($module, $compose->settings($module, []));
     $services = json_decode($doc, true)['services'];
     expect($services['server'])->not->toHaveKey('ports');
     expect($services['prox-gateway']['ports'][0]['host_ip'])->toBe('127.0.0.1');
     expect($module->viewHost('admin'))->not->toBe($module->viewHost('test'));
-    $this->getJson('/api/modules')->assertJsonPath('data.list.0.views.0.name', 'admin')->assertJsonMissingPath('data.list.0.view_port');
+    $this->getJson('/api/modules')->assertJsonPath('data.list.0.name', 'w7-v5-demo')
+        ->assertJsonPath('data.list.0.title', 'w7-v5-demo')->assertJsonPath('data.list.0.version', '1.0.1')
+        ->assertJsonPath('data.list.0.views.0.name', 'admin')->assertJsonMissingPath('data.list.0.view_port');
 });
 
 test('proxy forwards path and query without credentials and honors token revocation', function () {
