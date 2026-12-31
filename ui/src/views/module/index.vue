@@ -38,7 +38,7 @@
               />
               <span
                 ><strong>{{ item.title }}</strong
-                ><small>{{ item.name }}</small>
+                ><small>{{ item.name }} · v{{ item.version }}</small>
                 <span class="description">{{
                   item.description || '暂无描述'
                 }}</span></span
@@ -51,7 +51,6 @@
             >
             <module-entries :item="item" />
             <div class="actions">
-              <small>v{{ item.version }}</small>
               <module-status
                 v-if="item.runtime_status && !item.active_task_id"
                 :item="item"
@@ -413,11 +412,6 @@
   }
   .package .tags {
     margin-top: auto;
-  }
-  .actions small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .arco-pagination {
     justify-content: flex-end;

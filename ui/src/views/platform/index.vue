@@ -141,15 +141,32 @@
       >
         <h2>基本信息</h2>
         <a-form-item
+          field="vendor"
+          label="选择平台"
+          :rules="[{ required: true, message: '请选择平台' }]"
+        >
+          <a-radio-group
+            v-model="form.vendor"
+            type="button"
+            class="vendor-picker"
+            :disabled="!!editing"
+            @change="resetSelection"
+          >
+            <a-radio v-for="vendor in vendors" :key="vendor" :value="vendor">
+              {{ $t('dashboard.' + vendor) }}
+            </a-radio>
+          </a-radio-group>
+        </a-form-item>
+        <a-form-item
           field="selection"
           label="平台类型"
           :rules="[{ required: true, message: '请选择平台类型' }]"
         >
           <a-select
             v-model="form.selection"
-            :disabled="!!editing"
-            placeholder="请选择平台类型"
-            :options="options"
+            :disabled="!!editing || !form.vendor"
+            :placeholder="form.vendor ? '请选择平台类型' : '请先选择平台'"
+            :options="formTypes"
             @change="resetConfig"
           />
         </a-form-item>
@@ -163,7 +180,7 @@
             placeholder="请输入平台名称"
         /></a-form-item>
         <Credentials
-          v-if="!hasDeveloperSection"
+          v-if="form.selection && !hasDeveloperSection"
           v-model:app-id="form.app_id"
           v-model:app-secret="form.app_secret"
           :editing="!!editing"
@@ -181,14 +198,10 @@
         <a-form-item field="status" label="启用平台"
           ><a-switch v-model="form.status"
         /></a-form-item>
-        <template v-if="hasDeveloperSection">
+        <template v-if="form.vendor && hasDeveloperSection">
           <SectionTitle
             :title="isDouyin ? '密钥管理' : '开发者ID'"
-            :notes="
-              credentials[
-                isWechat ? 'wechat' : isDouyin ? 'douyin' : 'kuaishou'
-              ]
-            "
+            :notes="credentials[form.vendor]"
           />
           <Credentials
             v-model:app-id="form.app_id"
@@ -292,6 +305,7 @@
   });
   const blank = () => ({
     douyin: blankDouyin(),
+    vendor: tab.value === 'all' ? undefined : tab.value,
     selection: '',
     kuaishouHost: '',
     kuaishouUrl: '',
@@ -304,6 +318,9 @@
     status: true,
   });
   const form = ref(blank());
+  const formTypes = computed(() =>
+    options.value.filter((option) => option.vendor === form.value.vendor)
+  );
   const isOfficial = computed(() => form.value.selection === 'wechat.official');
   const isWechat = computed(
     () => isOfficial.value || form.value.selection === 'wechat.miniapp'
@@ -328,6 +345,11 @@
     form.value.app_secret = '';
     form.value.app_id = '';
   }
+  function resetSelection() {
+    form.value.selection = '';
+    resetConfig();
+    editor.value?.clearValidate('selection');
+  }
   let formRequest = 0;
   async function openForm(row?: Platform) {
     formRequest += 1;
@@ -337,6 +359,7 @@
         const { data } = await getPlatform(row.id);
         if (current !== formRequest) return;
         form.value = {
+          vendor: data.vendor,
           selection: `${data.vendor}.${data.type}`,
           name: data.name,
           app_id: data.app_id,
@@ -424,7 +447,6 @@
       return false;
     const {
       selection,
-
       wechat,
       douyin,
       app_secret: appSecret,
@@ -434,7 +456,7 @@
       remark,
       status: enabled,
     } = form.value;
-    const selected = options.value.find((o) => o.value === selection);
+    const selected = formTypes.value.find((o) => o.value === selection);
     if (!selected) return false;
     const fields = {
       name,
@@ -552,6 +574,17 @@
   .platform-form {
     display: block;
     padding: 4px 8px 12px;
+  }
+  .vendor-picker {
+    display: flex;
+    width: 100%;
+  }
+  .vendor-picker :deep(.arco-radio-button) {
+    flex: 1;
+    text-align: center;
+  }
+  .vendor-picker :deep(.arco-radio-disabled.arco-radio-checked) {
+    color: var(--color-text-2);
   }
   .platform-form :deep(h2) {
     margin: 32px 0 20px;
